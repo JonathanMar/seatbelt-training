@@ -12,6 +12,7 @@ Modelo: YOLOv8n  (nano — velocidade + eficiencia para VRAM limitada)
 from __future__ import annotations
 
 import multiprocessing
+import os
 from pathlib import Path
 
 import torch
@@ -21,7 +22,10 @@ import yaml
 # Caminhos
 # ---------------------------------------------------------------------------
 BASE_DIR: Path = Path(__file__).resolve().parent
-DATASET_DIR: Path = BASE_DIR / "dataset"
+# dataset_clean/ é gerado por make_clean_split.py a partir de dataset/ (sem vazamento
+# entre splits). O v1.0.0 foi treinado com dataset/ (com vazamento) — para reproduzi-lo,
+# use SEATBELT_DATASET_DIR=dataset.
+DATASET_DIR: Path = BASE_DIR / os.environ.get("SEATBELT_DATASET_DIR", "dataset_clean")
 
 # YOLO resolve o campo 'path' do data.yaml relativo ao CWD (nao ao YAML),
 # o que causa 'images not found' quando o script e executado de outro diretorio.
