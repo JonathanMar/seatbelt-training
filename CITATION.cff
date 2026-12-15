@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "Se este modelo ajudou a sua pesquisa, cite-o como abaixo."
+title: "Seatbelt Detector: detecção de ocupantes sem cinto de segurança com YOLOv8n"
+abstract: >-
+  Código de treino, avaliação e exportação para ONNX do detector de cinto de segurança (YOLOv8n, Ultralytics) usado
+  no VisioVia Intelligence, Trabalho de Conclusão de Curso em Ciência da Computação no IFSULDEMINAS, Campus
+  Muzambinho.
+type: software
+authors:
+  - family-names: "Marcon"
+    given-names: "Jonathan de Oliveira"
+    affiliation: "Instituto Federal de Educação, Ciência e Tecnologia do Sul de Minas Gerais (IFSULDEMINAS), Campus Muzambinho"
+repository-code: "https://github.com/JonathanMar/seatbelt-training"
+license: MIT
+version: "1.0.0"
+keywords:
+  - "cinto de segurança"
+  - "seatbelt detection"
+  - "YOLOv8"
+  - "visão computacional"
+  - "computer vision"
+  - "segurança viária"
+  - "ONNX"
+references:
+  - type: software
+    title: "VisioVia Intelligence: detecção automática de condutas de risco no trânsito interno do campus com câmeras comuns"
+    authors:
+      - family-names: "Marcon"
+        given-names: "Jonathan de Oliveira"
+    repository-code: "https://github.com/JonathanMar/visiovia-intelligence"
+    version: "1.0.0"
+preferred-citation:
+  type: thesis
+  thesis-type: "Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação)"
+  title: "VisioVia Intelligence: detecção automática de condutas de risco no trânsito interno do campus com câmeras comuns"
+  authors:
+    - family-names: "Marcon"
+      given-names: "Jonathan de Oliveira"
+  institution:
+    name: "Instituto Federal de Educação, Ciência e Tecnologia do Sul de Minas Gerais, Campus Muzambinho"
+    city: "Muzambinho"
+    region: "MG"
+    country: "BR"
+  year: 2026
+  url: "https://github.com/JonathanMar/visiovia-intelligence/tree/main/docs/tcc"
