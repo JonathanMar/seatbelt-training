@@ -2,17 +2,20 @@
 # release (conferindo o SHA-256).
 #
 #   .\scripts\setup.ps1                  # PyTorch só CPU (o padrão do pip no Windows)
-#   .\scripts\setup.ps1 -Cuda cu124      # PyTorch com CUDA 12.4 (placa NVIDIA)
+#   .\scripts\setup.ps1 -Cuda cu126      # PyTorch com CUDA 12.6 (placa NVIDIA; veja pytorch.org)
 #   .\scripts\setup.ps1 -SemModelo       # não baixa os pesos
 #
-# Se o Windows bloquear o script: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned (e abra outra janela).
+# Se o Windows bloquear o script: powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+# (repositório baixado em ZIP: antes, Get-ChildItem -Recurse | Unblock-File).
 param(
-    [string]$Cuda = "",
+    [ValidatePattern('(?-i)^(cu\d{3})?$')][string]$Cuda = "",
     [switch]$SemModelo
 )
 $ErrorActionPreference = "Stop"
-Set-Location (Split-Path -Parent $PSScriptRoot)
+Push-Location (Split-Path -Parent $PSScriptRoot)
+try {
 $env:PYTHONUTF8 = "1"
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 
 function Testar-Python($cmd, $extra) {
     try {
@@ -37,13 +40,11 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
     if ($LASTEXITCODE -ne 0) { Write-Error "Falha ao criar o .venv." }
 }
 $vpy = ".venv\Scripts\python.exe"
-& $vpy -m pip install -q --upgrade pip
-
 function Rodar { param([string[]]$a) & $vpy @a; if ($LASTEXITCODE -ne 0) { Write-Error "Falhou: python $($a -join ' ')" } }
+Rodar @("-m", "pip", "install", "-q", "--upgrade", "pip")
 
 Write-Host "==> Instalando PyTorch"
 if ($Cuda) {
-    if ($Cuda -notmatch '^cu\d{3}$') { Write-Error "Use -Cuda no formato cu124 (veja https://pytorch.org/get-started/locally/)." }
     Rodar @("-m", "pip", "install", "torch", "torchvision", "--index-url", "https://download.pytorch.org/whl/$Cuda")
 } else {
     Rodar @("-m", "pip", "install", "torch", "torchvision")
@@ -63,3 +64,6 @@ Write-Host "Pronto. GPU NVIDIA disponível para o PyTorch: $gpu"
 Write-Host "Ative o ambiente com:  .\.venv\Scripts\Activate.ps1"
 Write-Host "Testar numa foto:     yolo predict model=modelos/best.pt source=sua_foto.jpg"
 Write-Host "Treino e avaliação precisam do dataset: veja o README."
+} finally {
+    Pop-Location
+}

@@ -32,6 +32,7 @@ def release(tmp_path, monkeypatch):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silencioso, directory=str(pasta)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     monkeypatch.setattr(bm, "BASE", f"http://127.0.0.1:{srv.server_address[1]}/")
+    monkeypatch.setattr(bm, "HASHES", {n: hashlib.sha256(d).hexdigest() for n, d in conteudo.items()})
     yield pasta
     srv.shutdown()
 
@@ -48,7 +49,7 @@ def test_baixa_confere_e_nao_baixa_de_novo(release, tmp_path, capsys):
 
 
 def test_hash_errado_apaga_e_falha(release, tmp_path):
-    (release / ONNX).write_bytes(b"corrompido")
+    (release / ONNX).write_bytes(b"corrompido")             # o SUMS ainda bate com o fixado; o arquivo não
     dest = tmp_path / "modelos"
     assert bm.main(["--destino", str(dest), "--somente", ONNX]) == 1
     assert not (dest / ONNX).exists() and not list(dest.glob(".*parcial"))
@@ -63,3 +64,24 @@ def test_conferir_aponta_falta_e_sem_rede(release, tmp_path, monkeypatch):
 def test_limite_de_tamanho(release, tmp_path, monkeypatch):
     monkeypatch.setattr(bm, "LIMITE", 10)
     assert bm.main(["--destino", str(tmp_path / "m"), "--somente", PT]) == 1
+
+
+def test_release_com_sums_trocado_nao_baixa_nada(release, tmp_path, monkeypatch, capsys):
+    # release adulterada: arquivo e SHA256SUMS trocados juntos. Os hashes fixados no script barram.
+    (release / PT).write_bytes(b"pickle malicioso")
+    (release / "SHA256SUMS.txt").write_text(f"{hashlib.sha256(b'pickle malicioso').hexdigest()}  {PT}\n",
+                                            encoding="utf-8")
+    dest = tmp_path / "m"
+    assert bm.main(["--destino", str(dest), "--somente", PT]) == 1
+    assert "não bate" in capsys.readouterr().err and not (dest / PT).exists()
+
+
+def test_conferir_funciona_sem_internet(release, tmp_path, monkeypatch):
+    dest = tmp_path / "m"
+    assert bm.main(["--destino", str(dest)]) == 0
+    monkeypatch.setattr(bm, "BASE", "http://127.0.0.1:9/")
+    assert bm.main(["--destino", str(dest), "--conferir"]) == 0
+
+
+def test_hashes_fixados_sao_os_da_release():
+    assert set(bm.HASHES) == set(bm.ARQUIVOS) and all(len(h) == 64 for h in bm.HASHES.values())
