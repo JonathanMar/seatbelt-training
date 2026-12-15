@@ -60,14 +60,21 @@ source .venv/bin/activate
 ```powershell
 git clone https://github.com/JonathanMar/seatbelt-training.git
 cd seatbelt-training
-.\scripts\setup.ps1           # só CPU; com placa NVIDIA: .\scripts\setup.ps1 -Cuda cu124
+.\scripts\setup.ps1           # só CPU; com placa NVIDIA: .\scripts\setup.ps1 -Cuda cu126
 .\.venv\Scripts\Activate.ps1
 ```
 
-Se o Windows bloquear o script, rode `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e abra outra janela.
+Se o Windows bloquear o script, rode `powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1`. Se baixou o
+repositório em ZIP, desbloqueie antes: `Get-ChildItem -Recurse | Unblock-File`.
 
-O repositório inclui o dataset (cerca de 7 mil imagens), então o `git clone` demora um pouco. Para só usar o
-modelo, `git clone --depth 1` já basta.
+O repositório inclui o dataset (cerca de 7 mil imagens, quase 1 GB), então o `git clone` demora. Para só usar o
+modelo, clone sem o dataset:
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/JonathanMar/seatbelt-training.git
+cd seatbelt-training
+git sparse-checkout set --no-cone '/*' '!/dataset/'
+```
 
 **Testar numa foto**
 
@@ -98,7 +105,7 @@ python scripts/baixar_modelo.py
 
 | Conjunto | P | R | mAP@50 | mAP@50-95 |
 |---|---|---|---|---|
-| Validação usada no treino (fotos repetidas do treino) | 82,9% | 80,5% | 82,3% (inflado) | 45,0% |
+| Validação usada no treino (fotos repetidas do treino) | 83,1% | 80,5% | 82,3% (inflado) | 45,0% |
 | **47 fotos inéditas** (sem cópias do treino) | **78,2%** | **66,7%** | **73,5%** (IC 95% 60,0–85,8) | **40,4%** |
 
 Por classe, nas 47 inéditas: mAP@50 de **80,9% para "sem cinto"** e 66,2% para "com cinto".

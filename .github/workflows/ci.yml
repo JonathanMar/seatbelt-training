@@ -38,9 +38,9 @@ jobs:
       - name: Setup (Linux/macOS)
         if: runner.os != 'Windows'
         run: ./scripts/setup.sh --cpu
-      - name: Setup (Windows)
+      - name: Setup (Windows PowerShell 5.1, o que vem no Windows)
         if: runner.os == 'Windows'
-        shell: pwsh
+        shell: powershell
         run: .\scripts\setup.ps1
       - name: Inferência com o ONNX da release
         shell: bash

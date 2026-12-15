@@ -6,7 +6,8 @@ Uso:
     python scripts/baixar_modelo.py --destino outra/pasta --somente seatbelt.onnx
     python scripts/baixar_modelo.py --conferir      # só confere o que já está na pasta
 
-Os hashes vêm do SHA256SUMS.txt da própria release. Um arquivo que não confere é apagado.
+Os SHA-256 da versão ficam fixados neste script (o best.pt é um pickle: carregar um arquivo adulterado pode
+executar código). O SHA256SUMS.txt da release serve só de conferência cruzada. Um arquivo que não confere é apagado.
 """
 from __future__ import annotations
 
@@ -21,7 +22,13 @@ from pathlib import Path
 
 REPO = "JonathanMar/seatbelt-training"
 VERSAO = "v1.0.0"
-ARQUIVOS = ("seatbelt.onnx", "best.pt")
+# SHA-256 dos pesos da v1.0.0; mudar a versão exige atualizar estes valores.
+HASHES = {
+    "seatbelt.onnx": "0b5b8fdfdbcb1b1489f1c9f6c105c1c4e30cd32c27c0679330d113742f3aff81",
+    "best.pt": "9f785f9c528df588025aa9e63c4ac98182a734e600710058c0cbdd658739b63b",
+}
+ARQUIVOS = tuple(HASHES)
+# MODELO_BASE_URL serve para espelhos; os hashes fixados continuam valendo.
 BASE = os.environ.get("MODELO_BASE_URL", f"https://github.com/{REPO}/releases/download/{VERSAO}/").rstrip("/") + "/"
 LIMITE = 300 * 1024 * 1024          # nenhum peso desta release passa disso
 RAIZ = Path(__file__).resolve().parent.parent
@@ -82,19 +89,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--conferir", action="store_true", help="não baixa; só confere os arquivos da pasta")
     a = ap.parse_args(argv)
     nomes = a.somente or list(ARQUIVOS)
-    try:
-        hashes = ler_hashes()
-    except (urllib.error.URLError, OSError, UnicodeDecodeError) as e:
-        print(f"Não consegui ler o SHA256SUMS.txt da release ({e}). Confira a internet ou baixe pela página:\n"
-              f"  https://github.com/{REPO}/releases/tag/{VERSAO}", file=sys.stderr)
-        return 1
+    hashes = HASHES
+    if not a.conferir:                      # conferir funciona sem internet: usa só os hashes fixados
+        try:
+            publicados = ler_hashes()
+        except (urllib.error.URLError, OSError, UnicodeDecodeError) as e:
+            print(f"Não consegui ler o SHA256SUMS.txt da release ({e}). Confira a internet ou baixe pela página:\n"
+                  f"  https://github.com/{REPO}/releases/tag/{VERSAO}", file=sys.stderr)
+            return 1
+        divergentes = [n for n in nomes if publicados.get(n) != HASHES[n]]
+        if divergentes:
+            print(f"[erro]     o SHA256SUMS.txt da release não bate com os hashes fixados ({', '.join(divergentes)}). "
+                  "Nada foi baixado.", file=sys.stderr)
+            return 1
     a.destino.mkdir(parents=True, exist_ok=True)
     erros = 0
     for nome in nomes:
-        if nome not in hashes:
-            print(f"[erro]     {nome}: sem hash no SHA256SUMS.txt", file=sys.stderr)
-            erros += 1
-            continue
         if a.conferir:
             alvo = a.destino / nome
             ok = alvo.is_file() and sha256(alvo) == hashes[nome]

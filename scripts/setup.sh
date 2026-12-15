@@ -13,7 +13,7 @@ for a in "$@"; do
   case "$a" in
     --cpu) CPU=1 ;;
     --sem-modelo) MODELO=0 ;;
-    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
     *) echo "Opção desconhecida: $a (veja --help)" >&2; exit 2 ;;
   esac
 done
