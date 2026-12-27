@@ -13,7 +13,7 @@ onnxruntime>=1.17.0       # inferência ONNX em CPU (onnxruntime-gpu para GPU NV
 onnxslim>=0.1.31          # simplificação do ONNX (simplify=True em export_onnx.py)
 
 # ─── Visão ───────────────────────────────────────────────────────────────────
-opencv-python>=4.9.0
+opencv-python>=5.1.0.95
 
 # ─── Dados / Utilidades ──────────────────────────────────────────────────────
 numpy>=1.26.0
