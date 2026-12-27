@@ -102,3 +102,6 @@ credentials.json
 
 # Pesos baixados pela release (scripts/baixar_modelo.py)
 modelos/
+
+# Dataset sem vazamento (gerado por make_clean_split.py a partir de dataset/)
+dataset_clean/
