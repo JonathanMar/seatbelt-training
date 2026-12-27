@@ -1,5 +1,5 @@
 # ─── Core ────────────────────────────────────────────────────────────────────
-ultralytics>=8.3.0
+ultralytics>=8.4.254
 
 # ─── PyTorch (instalar via pip com índice CUDA correto) ──────────────────────
 # Para CUDA 12.x:
