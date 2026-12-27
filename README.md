@@ -67,13 +67,14 @@ cd seatbelt-training
 Se o Windows bloquear o script, rode `powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1`. Se baixou o
 repositório em ZIP, desbloqueie antes: `Get-ChildItem -Recurse | Unblock-File`.
 
-O repositório inclui o dataset (cerca de 7 mil imagens, quase 1 GB), então o `git clone` demora. Para só usar o
-modelo, clone sem o dataset:
+O `git clone` é leve: o **dataset não fica no repositório**, vem da release. Para treinar ou avaliar, baixe o
+dataset da [release `dataset-v1.0.0`](https://github.com/JonathanMar/seatbelt-training/releases/tag/dataset-v1.0.0)
+e descompacte na raiz (não é necessário só para usar o modelo):
 
 ```bash
-git clone --filter=blob:none --sparse https://github.com/JonathanMar/seatbelt-training.git
-cd seatbelt-training
-git sparse-checkout set --no-cone '/*' '!/dataset/'
+gh release download dataset-v1.0.0 -R JonathanMar/seatbelt-training
+sha256sum -c SHA256SUMS.txt
+unzip seatbelt-dataset-v1.0.0.zip -d .      # cria dataset/
 ```
 
 **Testar numa foto**
@@ -132,11 +133,14 @@ As figuras são da validação do treino (otimista, como explicado acima).
 Bases públicas mescladas, com câmeras elevadas e vista pelo para-brisa, no formato YOLO (um `.txt` por imagem,
 `<classe> <cx> <cy> <w> <h>` normalizados). As imagens pertencem aos respectivos autores.
 
-| Split | Imagens |
-|---|---|
-| Treino | 5.840 |
-| Validação | 1.110 |
-| Teste | 306 |
+O dataset é distribuído pela [release `dataset-v1.0.0`](https://github.com/JonathanMar/seatbelt-training/releases/tag/dataset-v1.0.0):
+`seatbelt-dataset-v1.0.0.zip` (131 MB), com `SHA256SUMS.txt` para conferência. Descompacte na raiz para criar `dataset/`.
+
+| Split | Imagens | Rótulos |
+|---|---|---|
+| Treino | 2.920 | 2.920 |
+| Validação | 555 | 555 |
+| Teste | 306 | 306 |
 
 ```text
 dataset/
@@ -148,6 +152,9 @@ dataset/
 
 O `config.py` gera `dataset/_data_resolved.yaml` com o caminho absoluto em cada execução (o Ultralytics resolve o
 `path:` do YAML a partir da pasta atual, não da pasta do arquivo).
+
+O cache de disco do Ultralytics (`*.npy`, ao lado das imagens) é **regenerado automaticamente** no primeiro treino
+ou validação e não faz parte do dataset distribuído.
 
 ## Treino
 
