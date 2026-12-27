@@ -40,10 +40,11 @@ __pycache__/
 runs/
 
 # -----------------------------------------------------------------------------
-# Cache do dataset (gerado pelo Ultralytics na primeira execucao)
+# Dataset — NAO versionar. Vem da release dataset-v1.0.0 (veja o README).
+# Inclui o cache de disco do Ultralytics (*.npy / *.cache), gerado na primeira
+# execucao, e o _data_resolved.yaml.
 # -----------------------------------------------------------------------------
-dataset/**/*.cache
-dataset/_data_resolved.yaml
+dataset/
 
 # -----------------------------------------------------------------------------
 # Logs e artefatos de experimentos
