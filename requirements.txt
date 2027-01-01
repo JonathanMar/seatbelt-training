@@ -16,7 +16,7 @@ onnxslim>=0.1.31          # simplificação do ONNX (simplify=True em export_onn
 opencv-python>=4.9.0
 
 # ─── Dados / Utilidades ──────────────────────────────────────────────────────
-numpy>=1.26.0
+numpy>=2.6.0
 matplotlib>=3.8.0
 pandas>=2.2.0
 pyyaml>=6.0.1
