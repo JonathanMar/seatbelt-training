@@ -9,7 +9,7 @@ torchvision>=0.16.0
 
 # ─── Export / Deploy ─────────────────────────────────────────────────────────
 onnx>=1.15.0
-onnxruntime>=1.17.0       # inferência ONNX em CPU (onnxruntime-gpu para GPU NVIDIA)
+onnxruntime>=1.32.0       # inferência ONNX em CPU (onnxruntime-gpu para GPU NVIDIA)
 onnxslim>=0.1.31          # simplificação do ONNX (simplify=True em export_onnx.py)
 
 # ─── Visão ───────────────────────────────────────────────────────────────────
